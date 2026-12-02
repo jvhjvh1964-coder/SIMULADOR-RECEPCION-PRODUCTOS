@@ -8,7 +8,7 @@
 <style>
 body{
     font-family: Arial;
-    background:grey;
+    background:#87CEEB; /* celeste */
     color:yellow;
     text-align:center;
 }
@@ -607,7 +607,7 @@ select{
 }
 
 .dato-estadistica{
-    white-space:nowrap;
+    display:none;
 }
 
 .reloj{
@@ -940,73 +940,15 @@ hr{
     <div class="cuadro-datos">
         <h2>📦 SIMULADOR RECEPCIÓN PRODUCTOS</h2>
 
-        <label for="curso">CURSO</label>
-
-        <select id="curso">
-            <option value="">Seleccione curso</option>
-
-            <option value="3AA: administración">
-                3AA: administración
-            </option>
-
-            <option value="3AB: administración">
-                3AB: administración
-            </option>
-
-            <option value="3AC: administración">
-                3AC: administración
-            </option>
-
-            <option value="3AD: administración">
-                3AD: administración
-            </option>
-
-            <option value="3AE: administración">
-                3AE: administración
-            </option>
-
-            <option value="3AF: administración">
-                3AF: administración
-            </option>
-
-            <option value="4ALA: logística">
-                4ALA: logística
-            </option>
-
-            <option value="4ALB: logística">
-                4ALB: logística
-            </option>
-
-            <option value="4ALC: logística">
-                4ALC: logística
-            </option>
-
-            <option value="4ARHA: recursos humanos">
-                4ARHA: recursos humanos
-            </option>
-
-            <option value="4ARHB: recursos humanos">
-                4ARHB: recursos humanos
-            </option>
-
-            <option value="4ARHC: recursos humanos">
-                4ARHC: recursos humanos
-            </option>
-        </select>
-
-        <label for="nombreEstudiante">
-            NOMBRE ESTUDIANTE
-        </label>
-
         <input
             type="text"
             id="nombreEstudiante"
-            placeholder="Ingrese apellido y nombre"
+            placeholder="Escriba su nombre"
             oninput="this.value=this.value.toUpperCase()"
         >
 
         <button onclick="aceptarDatos()">
-            ACEPTAR
+            COMENZAR
         </button>
 
     </div>
@@ -1015,12 +957,12 @@ hr{
 <div class="encabezado">
 
     <h2>
-        RECEPCIÓN :::
+        SIMULADOR RECEPCIÓN PRODUCTOS
         <span class="subtitulo">logistics operations software</span>
     </h2>
 
     <div class="estadisticas">
-        <span class="creador">Creador: profesor JOSÉ VEGA</span>
+        <!-- span class="creador">Creador: profesor JOSÉ VEGA</span -->
         <span class="dato-estadistica"><span id="correctas">0</span> 🥇</span>
         <span class="dato-estadistica"><span id="incorrectas">0</span> ❌</span>
         <span class="reloj">⏰ <span id="tiempo">180</span></span>
@@ -1030,7 +972,16 @@ hr{
 
 <hr>
 
-<div class="tabla-contenedor" role="region" aria-label="Formulario de recepción; deslice horizontalmente para ver todas las columnas" tabindex="0">\n    <table id="tabla"></table>\n</div>
+
+<div class="tabla-contenedor"
+     role="region"
+     aria-label="Formulario de recepción; deslice horizontalmente para ver todas las columnas"
+     tabindex="0">
+
+    <table id="tabla"></table>
+
+</div>
+
 
 <div class="botones-control">
 
@@ -1069,10 +1020,9 @@ hr{
     <div class="cuadro-nota-final">
 
         <div class="titulo-nota">
+	    Simulador Recepción Productos<br>
             NOTA FINAL
         </div>
-
-        <div id="cursoFinal"></div>
 
         <div id="nombreFinal"></div>
 
@@ -1702,11 +1652,6 @@ function mostrarNotaFinal(){
 
     const totalPreguntas = 14;
 
-    const curso =
-        document.getElementById(
-            "curso"
-        ).value;
-
     const nombre =
         document.getElementById(
             "nombreEstudiante"
@@ -1729,12 +1674,6 @@ function mostrarNotaFinal(){
 
     nota =
         nota.replace(".", ",");
-
-
-    document.getElementById(
-        "cursoFinal"
-    ).innerText =
-        curso.toUpperCase();
 
 
     document.getElementById(
@@ -2402,39 +2341,25 @@ function comenzarDesdeBienvenida(){
 
 function aceptarDatos(){
 
-    const curso =
-        document.getElementById(
-            "curso"
-        ).value.trim();
-
-
     const nombre =
         document.getElementById(
             "nombreEstudiante"
         ).value.trim();
 
-
-    if(
-        curso === "" ||
-        nombre === ""
-    ){
+    if(nombre === ""){
 
         alert(
-            "INGRESE CURSO Y NOMBRE DEL ESTUDIANTE"
+            "INGRESE EL NOMBRE DEL ESTUDIANTE"
         );
 
         return;
     }
 
-
     document.getElementById(
         "modalDatos"
-    ).style.display =
-        "none";
-
+    ).style.display = "none";
 
     mostrarMensajeZoom();
-
 
     setTimeout(()=>{
 
@@ -2442,7 +2367,6 @@ function aceptarDatos(){
 
     },1000);
 }
-
 
 function mostrarMensajeIncorrecto(){
 
@@ -2550,12 +2474,6 @@ function resetJuego(){
         "tiempo"
     ).innerText =
         "60";
-
-
-    document.getElementById(
-        "curso"
-    ).value =
-        "";
 
 
     document.getElementById(
