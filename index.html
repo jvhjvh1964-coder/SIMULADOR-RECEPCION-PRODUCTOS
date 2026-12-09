@@ -1,0 +1,4497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador Recepción Productos v3.0</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background-color:#87CEEB;
+
+    /* IMAGEN DE FONDO DE TODA LA PANTALLA */
+    background-image:url("./Estudiante_Simulador_Recepcion_1.png");
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+
+    color:yellow;
+    text-align:center;
+}
+
+table{
+    margin:auto;
+    border-collapse:separate;
+    border-spacing:8px;
+}
+
+th{
+    background:#333;
+    padding:10px;
+    border-radius:10px;
+}
+
+/* ancho especial documento */
+.doc{
+    width:160px;
+}
+
+input, select{
+    padding:8px;
+    border-radius:12px;
+    border:none;
+    text-align:center;
+    font-size:16px;
+    width:110px;
+}
+
+select.doc{
+    width:160px;
+}
+
+
+/* COLORES SEMITRANSPARENTES DE LAS FILAS */
+.fila0{background:rgba(30,64,175,0.55);}
+.fila1{background:rgba(4,120,87,0.55);}
+.fila2{background:rgba(180,83,9,0.55);}
+.fila3{background:rgba(255,255,0,0.55);}
+.fila4{background:rgba(190,24,93,0.55);}
+
+/* IMAGEN DE FONDO DEL FORMULARIO */
+/* #tabla{
+    background-image:url("./Estudiante_Simulador_Recepcion_1.png");
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    background-attachment:scroll;
+    border-radius:15px;
+    padding:12px;
+} */
+
+/* TABLA TRANSPARENTE SOBRE EL FONDO GENERAL */
+#tabla{
+    background:transparent;
+    border-radius:15px;
+    padding:12px;
+}
+
+/* CAMPOS DEL FORMULARIO CON FONDO BLANCO */
+#tabla input,
+#tabla select{
+    background-color:rgba(255,255,255,0.94);
+    color:black;
+    font-weight:bold;
+}
+
+.money{
+    position:relative;
+}
+
+.money::before{
+    content:"$";
+    position:absolute;
+    left:8px;
+    color:#0f0;
+    font-weight:bold;
+}
+
+.money input{
+    padding-left:20px;
+}
+
+.total{
+    width:100px;
+    height:16px;
+    background:white;
+    color:black;
+    font-weight:bold;
+    font-size:16px;
+    text-align:center;
+    border:4px solid black;
+    box-shadow:0 0 5px white;
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    border-radius:10px;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+    background:blue;
+    color:yellow;
+}
+
+.botones-control{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+}
+
+/* OCULTAR BOTONES RESET Y START */
+.botones-control button:nth-child(1),
+.botones-control button:nth-child(2){
+    display:none !important;
+}
+
+.botones-control button{
+    width:200px;
+    font-weight:bold;
+}
+
+hr{
+    margin:30px;
+}
+
+.led{
+    margin:auto;
+    width:80%;
+    padding:25px;
+    background:black;
+    border-radius:15px;
+    box-shadow:0 0 20px #0f0;
+    font-family:Courier;
+    color:#0f0;
+    font-size:22px;
+}
+
+.proveedor{
+    width:160px;
+}
+
+.recepcionista{
+    width:150px;
+}
+
+.col-prod{
+    width:60px;
+    padding:6px;
+}
+
+.col-cant{
+    width:60px;
+    padding:6px;
+}
+
+.col-prod select{
+    width:55px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.col-cant input{
+    width:55px;
+}
+
+.col-precio{
+    width:110px;
+}
+
+.col-precio select{
+    width:100px;
+    padding:8px;
+    font-size:16px;
+    font-weight:bold;
+    text-align:center;
+    border-radius:10px;
+    border:none;
+}
+
+.encabezado{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:40px;
+    margin-bottom:10px;
+}
+
+.encabezado h2{
+    margin:0;
+}
+
+.estadisticas{
+    font-size:16px;
+    font-weight:bold;
+}
+
+.reloj{
+    font-size:40px;
+    font-weight:bold;
+}
+
+.subtitulo{
+    font-size:16px;
+    font-weight:normal;
+    color:#ccc;
+    margin-left:8px;
+}
+
+.mensaje-zoom{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,0.75);
+    pointer-events:none;
+}
+
+.mensaje-zoom span{
+    font-size:120px;
+    transform:scale(0.1) rotate(-180deg);
+    opacity:0;
+    animation:zoomGiratorio 1s ease-out forwards;
+}
+
+@keyframes zoomGiratorio{
+    0%{
+        transform:scale(0.1) rotate(-180deg);
+        opacity:0;
+    }
+
+    40%{
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(8) rotate(360deg);
+        opacity:0;
+    }
+}
+
+.modal-datos{
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,0.70);
+}
+
+.cuadro-datos{
+    width:420px;
+    padding:30px;
+    background:white;
+    border:6px solid red;
+    border-radius:20px;
+    text-align:center;
+    color:black;
+    box-shadow:0 0 30px rgba(255,0,0,0.8);
+}
+
+/* EFECTO GIRATORIO DE LA VENTANA DE INGRESO */
+@keyframes girarVentanaDatos{
+
+    0%{
+        transform:scale(0.1) rotate(-360deg);
+        opacity:0;
+    }
+
+    60%{
+        transform:scale(1.1) rotate(20deg);
+        opacity:1;
+    }
+
+    80%{
+        transform:scale(0.95) rotate(-10deg);
+    }
+
+    100%{
+        transform:scale(1) rotate(0deg);
+        opacity:1;
+    }
+}
+
+/* ACTIVAR ANIMACIÓN */
+.cuadro-datos.animar-giratorio{
+    animation:girarVentanaDatos 1s ease-out both;
+    transform-origin:center center;
+}
+
+.cuadro-datos h2{
+    margin-top:0;
+    margin-bottom:25px;
+    color:black;
+    font-size:26px;
+    font-weight:bold;
+}
+
+.cuadro-datos label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:6px;
+    color:black;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.cuadro-datos input{
+    width:90%;
+    padding:12px;
+    background:white;
+    color:black;
+    border:2px solid #555;
+    border-radius:8px;
+    font-size:18px;
+    text-align:center;
+}
+
+.cuadro-datos button{
+    margin-top:25px;
+    padding:12px 35px;
+    background:red;
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.cuadro-datos select{
+    width:90%;
+    padding:12px;
+    margin:8px 0 18px;
+    border:2px solid #333;
+    border-radius:10px;
+    font-size:18px;
+    font-weight:normal;
+    text-align:center;
+    color:black;
+    background:white;
+}
+
+/* NOMBRE DEL ESTUDIANTE */
+#nombreEstudiante{
+    text-transform:uppercase;
+    font-size:26px !important;
+    font-weight:900 !important;
+    color:black;
+    text-align:center;
+}
+
+.mensaje-incorrecto{
+    position:fixed;
+    inset:0;
+    z-index:11000;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,0.35);
+    pointer-events:none;
+}
+
+.mensaje-incorrecto span{
+    color:red;
+    font-size:280px;
+    font-weight:900;
+    line-height:1;
+    -webkit-text-stroke:8px red;
+    text-shadow:
+        0 0 10px white,
+        0 0 25px red,
+        0 0 45px red;
+}
+
+@keyframes mostrarXIncorrecta{
+    0%{
+        transform:scale(0.2);
+        opacity:0;
+    }
+
+    30%{
+        transform:scale(1.3);
+        opacity:1;
+    }
+
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+
+/* =========================================
+   EXPLOSIÓN DE BURBUJAS AL RESPONDER CORRECTO
+   ========================================= */
+
+.mensaje-correcto{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:11000;
+    display:none;
+    overflow:hidden;
+    pointer-events:none;
+    background:transparent;
+}
+
+/* Cada burbuja */
+.burbuja-explosion{
+    position:absolute;
+    left:50%;
+    top:50%;
+    border-radius:50%;
+    transform:translate(-50%,-50%) scale(0);
+    opacity:0;
+    border:4px solid currentColor;
+    background:radial-gradient(
+        circle at 30% 30%,
+        rgba(255,255,255,0.95),
+        currentColor 45%,
+        rgba(255,255,255,0.15) 100%
+    );
+    box-shadow:
+        0 0 12px currentColor,
+        inset 0 0 12px rgba(255,255,255,0.9);
+    animation:explosionBurbuja 0.8s ease-out forwards;
+}
+
+@keyframes explosionBurbuja{
+
+    0%{
+        transform:
+            translate(-50%,-50%)
+            scale(0.05);
+        opacity:0;
+    }
+
+    15%{
+        opacity:1;
+    }
+
+    100%{
+        transform:
+            translate(
+                calc(-50% + var(--dx)),
+                calc(-50% + var(--dy))
+            )
+            scale(1);
+        opacity:0;
+    }
+}
+
+.mensaje-nota-final{
+    position:fixed;
+    inset:0;
+    z-index:12000;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,0.75);
+}
+
+.cuadro-nota-final{
+    width:500px;
+    padding:40px;
+    background:white;
+    border:8px solid red;
+    border-radius:25px;
+    color:black;
+    text-align:center;
+    box-shadow:0 0 35px red;
+}
+
+.titulo-nota{
+    font-size:42px;
+    font-weight:bold;
+    color:black;
+    margin-bottom:20px;
+}
+
+#cursoFinal{
+    font-size:28px;
+    font-weight:bold;
+    color:black;
+    margin-top:10px;
+}
+
+#nombreFinal{
+    font-size:30px;
+    font-weight:bold;
+    color:black;
+    margin-top:8px;
+    margin-bottom:25px;
+}
+
+
+/* LEYENDA SUPERIOR DE LA NOTA FINAL */
+.titulo-simulador-final{
+    font-size:30px;
+    font-weight:bold;
+    color:blue;
+    text-align:center;
+    margin-bottom:12px;
+}
+
+/* LÍNEA HORIZONTAL */
+.linea-nota-final{
+    width:100%;
+    border:0;
+    border-top:2px solid blue;
+    margin:12px auto 18px;
+}
+
+#notaFinal{
+    font-size:110px;
+    font-weight:900;
+    color:black;
+    line-height:1;
+}
+
+/* ESTADÍSTICAS DE LA NOTA FINAL */
+.estadistica-final{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:14px;
+    margin-top:18px;
+    font-size:16px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.estadistica-correctas{
+    color:green;
+}
+
+.estadistica-erradas{
+    color:red;
+}
+
+.estadistica-pendientes{
+    color:#b45309;
+}
+
+#resultadoFinal{
+    margin-top:25px;
+    font-size:28px;
+    font-weight:bold;
+    color:black;
+}
+
+#fechaHoraFinal{
+    margin-top:20px;
+    font-size:14px;
+    font-weight:normal;
+    color:navy;
+}
+
+
+
+/* VENTANA DE BIENVENIDA - DISEÑO RESPONSIVE PARA CELULARES */
+.modal-bienvenida{
+    position:fixed;
+    inset:0;
+    z-index:13000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:12px;
+    box-sizing:border-box;
+    background:rgba(0,0,0,0.82);
+}
+
+.cuadro-bienvenida{
+    width:min(680px, 100%);
+    max-height:96dvh;
+    overflow-y:auto;
+    box-sizing:border-box;
+    padding:12px;
+    background:#ffffff;
+    border:6px solid #f5c400;
+    border-radius:22px;
+    box-shadow:0 0 28px rgba(255,196,0,0.75);
+    text-align:center;
+}
+
+
+/* =====================================
+   EFECTO ONDA SONORA CELESTE
+   DURACIÓN: 2 SEGUNDOS
+   REPETICIÓN: CADA 3 SEGUNDOS
+   ===================================== */
+
+.cuadro-bienvenida{
+    position:relative;
+    overflow:hidden;
+}
+
+/* CONTENEDOR DE LAS ONDAS */
+.onda-sonora{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:100px;
+    height:100px;
+    transform:translate(-50%,-50%);
+    z-index:2;
+    pointer-events:none;
+}
+
+/* CÍRCULOS DE ONDA */
+.onda-sonora span{
+    position:absolute;
+    inset:0;
+    border:5px solid #00cfff;
+    border-radius:50%;
+    opacity:0;
+
+    box-shadow:
+        0 0 12px #00cfff,
+        0 0 25px #00bfff,
+        inset 0 0 12px #00cfff;
+
+    animation:ondaCeleste 3s ease-out infinite;
+}
+
+/* RETRASO ENTRE ONDAS */
+.onda-sonora span:nth-child(2){
+    animation-delay:0.6s;
+}
+
+.onda-sonora span:nth-child(3){
+    animation-delay:1.2s;
+}
+
+/* EXPANSIÓN DE LA ONDA */
+@keyframes ondaCeleste{
+
+    0%{
+        transform:scale(0.2);
+        opacity:0;
+    }
+
+    10%{
+        opacity:0.9;
+    }
+
+    70%{
+        opacity:0.6;
+    }
+
+    100%{
+        transform:scale(7);
+        opacity:0;
+    }
+}
+
+
+/* EFECTO ZOOM CON PEQUEÑA VIBRACIÓN */
+
+/* ZOOM CON VIBRACIÓN MÁS INTENSA */
+@keyframes zoomBienvenida{
+
+    0%{
+        transform:scale(0.10) rotate(-12deg);
+        opacity:0;
+    }
+
+    35%{
+        transform:scale(1.12) rotate(8deg);
+        opacity:1;
+    }
+
+    45%{
+        transform:scale(0.96) rotate(-7deg) translateX(-7px);
+    }
+
+    55%{
+        transform:scale(1.05) rotate(6deg) translateX(7px);
+    }
+
+    65%{
+        transform:scale(0.97) rotate(-5deg) translateX(-6px);
+    }
+
+    75%{
+        transform:scale(1.03) rotate(4deg) translateX(6px);
+    }
+
+    85%{
+        transform:scale(0.99) rotate(-2deg) translateX(-3px);
+    }
+
+    95%{
+        transform:scale(1.01) rotate(1deg) translateX(3px);
+    }
+
+    100%{
+        transform:scale(1) rotate(0deg) translateX(0);
+        opacity:1;
+    }
+}
+
+.cuadro-bienvenida.animar-zoom{
+    animation:zoomBienvenida 1s ease-out both;
+    transform-origin:center center;
+}
+
+.imagen-bienvenida{
+    display:block;
+    width:100%;
+    max-height:74dvh;
+    object-fit:contain;
+    margin:0 auto;
+    border-radius:12px;
+}
+
+.botones-bienvenida{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    padding:8px 4px 2px;
+}
+
+.botones-bienvenida button{
+    flex:1;
+    min-width:0;
+    max-width:240px;
+    min-height:54px;
+    margin:0;
+    padding:12px 10px;
+    border:3px solid #ffffff;
+    border-radius:14px;
+    font-size:clamp(16px, 4vw, 21px);
+    font-weight:bold;
+    color:#ffffff;
+    box-shadow:0 3px 8px rgba(0,0,0,0.25);
+}
+
+.boton-comenzar{
+    background:#078a36;
+}
+
+.boton-ranking{
+    background:#123b86;
+}
+
+.botones-bienvenida button:active{
+    transform:scale(0.97);
+}
+
+@media (max-width:600px){
+    .modal-bienvenida{
+        padding:7px;
+    }
+
+    .cuadro-bienvenida{
+        width:100%;
+        max-height:98dvh;
+        padding:8px;
+        border-width:4px;
+        border-radius:16px;
+    }
+
+    .imagen-bienvenida{
+        max-height:calc(98dvh - 105px);
+        object-fit:contain;
+    }
+
+    .botones-bienvenida{
+        gap:8px;
+        padding-top:8px;
+    }
+
+    .botones-bienvenida button{
+        min-height:48px;
+        padding:10px 5px;
+        border-radius:11px;
+    }
+}
+
+
+
+/* =====================================================
+   ADAPTACIÓN RESPONSIVE PARA CELULARES Y TABLETS
+   ===================================================== */
+
+*{
+    box-sizing:border-box;
+}
+
+html{
+    width:100%;
+    min-height:100%;
+    -webkit-text-size-adjust:100%;
+}
+
+body{
+    width:100%;
+    max-width:100%;
+    margin:0;
+    padding:12px;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+}
+
+button,
+input,
+select{
+    touch-action:manipulation;
+}
+
+.encabezado{
+    width:100%;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:8px auto 12px;
+}
+
+.encabezado h2{
+    max-width:100%;
+    font-size:clamp(20px, 4vw, 30px);
+}
+
+.subtitulo{
+    display:block;
+    margin:4px 0 0;
+    font-size:12px;
+}
+
+.estadisticas{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px 18px;
+    font-size:15px !important;
+    line-height:1.4;
+}
+
+.dato-estadistica{
+    display:none;
+}
+
+.reloj{
+    font-size:clamp(25px, 6vw, 40px);
+    white-space:nowrap;
+}
+
+hr{
+    margin:14px 0;
+}
+
+/* La tabla conserva sus columnas y se desplaza horizontalmente */
+.tabla-contenedor{
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    margin:12px auto;
+    padding:4px 2px 12px;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    border-radius:12px;
+}
+
+#tabla{
+    width:max-content;
+    min-width:1100px;
+    margin:0 auto;
+    border-spacing:5px;
+}
+
+#tabla th,
+#tabla td{
+    white-space:nowrap;
+    padding:6px;
+}
+
+#tabla input,
+#tabla select{
+    min-height:42px;
+    font-size:16px;
+}
+
+#tabla input[type="date"]{
+    width:145px !important;
+    min-width:145px;
+}
+
+#tabla .proveedor{
+    width:150px;
+}
+
+#tabla .recepcionista{
+    width:145px;
+}
+
+#tabla select.doc{
+    width:160px;
+}
+
+#tabla .col-prod select{
+    min-width:55px;
+}
+
+#tabla .col-cant input{
+    min-width:65px;
+}
+
+#tabla .col-precio select{
+    width:105px;
+}
+
+#tabla .total{
+    min-width:100px;
+}
+
+/* Botones cómodos para tocar con el dedo */
+.botones-control{
+    width:100%;
+    max-width:720px;
+    margin:14px auto;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+}
+
+.botones-control button{
+    flex:1 1 145px;
+    width:auto;
+    min-height:48px;
+    margin:3px;
+    padding:12px 10px;
+    font-size:15px;
+    font-weight:bold;
+}
+
+/* Mensaje de instrucciones */
+.led{
+    width:100%;
+    max-width:900px;
+    margin:12px auto;
+    padding:16px 12px;
+    font-size:clamp(16px, 3.5vw, 22px);
+    overflow-wrap:anywhere;
+}
+
+/* Ventanas emergentes con desplazamiento cuando la pantalla es baja */
+.modal-datos,
+.mensaje-nota-final{
+    padding:12px;
+    overflow-y:auto;
+}
+
+.cuadro-datos,
+.cuadro-nota-final{
+    width:min(100%, 500px);
+    max-width:100%;
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto;
+    box-sizing:border-box;
+}
+
+.mensaje-incorrecto span,
+.mensaje-correcto span{
+    font-size:clamp(100px, 35vw, 280px);
+    -webkit-text-stroke-width:3px;
+}
+
+.mensaje-zoom span{
+    font-size:clamp(70px, 20vw, 120px);
+}
+
+@media (max-width:600px){
+
+    body{
+        padding:8px 6px;
+    }
+
+    .encabezado{
+        flex-direction:column;
+        gap:8px;
+    }
+
+    .encabezado h2{
+        font-size:22px;
+    }
+
+    .estadisticas{
+        gap:7px 13px;
+        font-size:14px !important;
+    }
+
+    .reloj{
+        font-size:30px;
+    }
+
+    .tabla-contenedor{
+        margin:8px 0 12px;
+        border:1px solid rgba(255,255,255,0.22);
+    }
+
+    #tabla{
+        min-width:1080px;
+        border-spacing:4px;
+    }
+
+    #tabla th{
+        font-size:13px;
+        padding:7px 5px;
+    }
+
+    #tabla td{
+        padding:4px;
+    }
+
+    #tabla input,
+    #tabla select{
+        min-height:44px;
+        font-size:16px;
+        padding:7px 5px;
+    }
+
+    .botones-control{
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:7px;
+        margin:10px auto;
+    }
+
+    .botones-control button{
+        width:100%;
+        min-width:0;
+        min-height:50px;
+        margin:0;
+        padding:10px 5px;
+        font-size:14px;
+    }
+
+    /* CHECK ANSWERS ocupa todo el ancho de la segunda fila */
+    .botones-control button:last-child{
+        grid-column:1 / -1;
+    }
+
+    .led{
+        padding:14px 9px;
+        font-size:16px;
+        border-radius:11px;
+    }
+
+    .cuadro-datos{
+        padding:20px 14px;
+        border-width:4px;
+        border-radius:16px;
+    }
+
+    .cuadro-datos h2{
+        font-size:21px;
+        margin-bottom:16px;
+    }
+
+    .cuadro-datos label{
+        font-size:17px;
+    }
+
+    .cuadro-datos input,
+    .cuadro-datos select{
+        width:100%;
+        min-height:46px;
+        font-size:16px;
+    }
+
+/* BOTÓN COMENZAR: MÁS PEQUEÑO Y CENTRADO EN CELULARES */
+.cuadro-datos button{
+    display:block;
+    width:160px;
+    max-width:70%;
+    min-height:44px;
+    margin:14px auto 0;
+    padding:8px 12px;
+    font-size:17px;
+}
+
+    .cuadro-nota-final{
+        padding:22px 14px;
+        border-width:5px;
+        border-radius:18px;
+    }
+
+    .titulo-nota{
+        font-size:30px;
+        margin-bottom:14px;
+    }
+
+    .titulo-simulador-final{
+         font-size:21px;
+         line-height:1.3;
+         margin-bottom:10px;
+    }
+
+    .linea-nota-final{
+         margin:10px auto 15px;
+    }
+
+    #cursoFinal{
+        font-size:19px;
+    }
+
+    #nombreFinal{
+        font-size:21px;
+        margin-bottom:16px;
+        overflow-wrap:anywhere;
+    }
+
+    #notaFinal{
+        font-size:clamp(70px, 22vw, 100px);
+    }
+
+    #resultadoFinal{
+        font-size:19px;
+        margin-top:16px;
+    }
+
+    #fechaHoraFinal{
+        font-size:12px;
+        line-height:1.5;
+        overflow-wrap:anywhere;
+    }
+}
+
+/* Tablets: algo más de espacio, manteniendo el desplazamiento de tabla */
+@media (min-width:601px) and (max-width:900px){
+    body{
+        padding:10px;
+    }
+
+    .encabezado{
+        gap:12px;
+    }
+
+    .estadisticas{
+        gap:8px 14px;
+    }
+
+    .botones-control button{
+        flex-basis:170px;
+    }
+}
+
+
+/* FOOTER FIJO EN LA PARTE INFERIOR */
+.footer-profesor{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    min-height:48px;
+    padding:10px 15px;
+    background:#003366;
+    color:white;
+    text-align:center;
+    font-family:Arial, sans-serif;
+    font-size:13px;
+    font-weight:normal;
+    line-height:1.4;
+    z-index:9000;
+    box-shadow:0 -3px 10px rgba(0,0,0,0.25);
+}
+
+/* RESERVAR ESPACIO PARA QUE EL FOOTER
+   NO TAPE EL CONTENIDO */
+body{
+    padding-bottom:75px;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+@media (max-width:600px){
+    .footer-profesor{
+        min-height:55px;
+        padding:8px 10px;
+        font-size:11px;
+        line-height:1.4;
+    }
+
+    body{
+        padding-bottom:80px;
+    }
+
+.estadistica-final{
+    gap:7px;
+    font-size:clamp(10px, 2.8vw, 13px);
+ }
+
+}
+
+
+/* =====================================
+   VENTANA DE CONTRASEÑA DEL RANKING
+   ===================================== */
+
+.modal-acceso-ranking{
+    position:fixed;
+    inset:0;
+    z-index:16000;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+    background:rgba(0,0,0,0.85);
+}
+
+.cuadro-acceso-ranking{
+    width:min(380px, 100%);
+    padding:25px 20px;
+    background:white;
+    color:black;
+    border:6px solid gold;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 25px gold;
+}
+
+.cuadro-acceso-ranking h2{
+    margin:5px 0 18px;
+    color:#003366;
+    font-size:23px;
+    font-weight:900;
+}
+
+.cuadro-acceso-ranking p{
+    margin-bottom:12px;
+    font-size:16px;
+    font-weight:bold;
+}
+
+#claveRanking{
+    display:block;
+    width:180px;
+    max-width:100%;
+    margin:0 auto;
+    padding:12px;
+    border:3px solid #003366;
+    border-radius:10px;
+    color:black;
+    background:white;
+    font-size:26px;
+    font-weight:bold;
+    letter-spacing:10px;
+    text-align:center;
+}
+
+.leyenda-clave{
+    margin-top:5px;
+    font-size:8px;
+    color:#555;
+    font-weight:normal;
+}
+
+#errorClaveRanking{
+    display:none;
+    margin-top:14px;
+    color:red;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.botones-acceso-ranking{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:20px;
+}
+
+.botones-acceso-ranking button{
+    margin:0;
+    padding:11px 17px;
+    background:#003366;
+    color:white;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.botones-acceso-ranking button:last-child{
+    background:#777;
+}
+
+
+
+/* =====================================
+   VENTANA EMERGENTE DEL RANKING
+   ===================================== */
+
+.modal-ranking{
+    position:fixed;
+    inset:0;
+    z-index:15000;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:8px;
+    background:rgba(0,0,0,0.88);
+}
+
+/* VENTANA PRINCIPAL MÁS ALTA */
+
+.cuadro-ranking{
+    width:min(1100px, 100%);
+    height:92dvh;
+    max-height:92dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    padding:18px;
+    background:white;
+    color:black;
+    border:7px solid gold;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 30px gold;
+}
+
+/* TÍTULO */
+
+.cuadro-ranking h2{
+    flex-shrink:0;
+    margin:5px 0 10px;
+    color:blue;
+    font-size:30px;
+    font-weight:900;
+}
+
+.cuadro-ranking p{
+    flex-shrink:0;
+    margin:5px 0;
+    color:black;
+    font-weight:bold;
+}
+
+
+/* ENCABEZADO Y TOTAL DE REGISTROS */
+
+.encabezado-ranking{
+    flex-shrink:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    width:100%;
+    margin:5px auto;
+}
+
+.nombre-simulador-ranking{
+    margin:0;
+    color:black;
+    font-size:16px;
+    font-weight:bold;
+}
+
+.total-ranking{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:#003366;
+    font-weight:bold;
+}
+
+#totalRegistrosRanking{
+    font-size:22px;
+    font-weight:900;
+    color:#008000;
+    line-height:1.1;
+}
+
+.total-ranking small{
+    font-size:10px;
+    font-weight:normal;
+    color:#555;
+    white-space:nowrap;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media(max-width:600px){
+
+    .encabezado-ranking{
+        gap:5px;
+        margin:4px auto;
+    }
+
+    .nombre-simulador-ranking{
+        font-size:12px;
+    }
+
+    #totalRegistrosRanking{
+        font-size:19px;
+    }
+
+    .total-ranking small{
+        font-size:9px;
+    }
+}
+
+/* ZONA DESPLAZABLE DE LA TABLA */
+
+.tabla-ranking-contenedor{
+    flex:1 1 auto;
+    min-height:0;
+    width:100%;
+    overflow:auto;
+    margin:12px auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+}
+
+/* TABLA */
+
+.tabla-ranking{
+    width:100%;
+    min-width:700px;
+    border-collapse:separate;
+    border-spacing:0;
+    color:black;
+}
+
+/* ENCABEZADOS FIJOS */
+
+.tabla-ranking th{
+    position:sticky;
+    top:0;
+    z-index:5;
+    padding:12px 8px;
+    background:#003366;
+    color:white;
+    border:2px solid white;
+    white-space:nowrap;
+}
+
+/* FILAS */
+
+.tabla-ranking td{
+    padding:11px 8px;
+    border:1px solid #999;
+    background:#f1f5f9;
+    color:black;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.tabla-ranking tr:nth-child(even) td{
+    background:#dbeafe;
+}
+
+/* BOTONES GENERALES */
+
+.cuadro-ranking button{
+    display:block;
+    width:min(260px, 100%);
+    margin:15px auto 5px;
+    padding:14px;
+    background:#003366;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:12px;
+}
+
+/* TRES BOTONES FIJOS EN LA PARTE INFERIOR */
+
+.botones-ranking{
+    flex-shrink:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:8px;
+    width:100%;
+    margin:8px auto 0;
+    padding-top:8px;
+    background:white;
+}
+
+.cuadro-ranking .botones-ranking button{
+    display:block;
+    flex:1 1 0;
+    min-width:0;
+    width:auto;
+    max-width:260px;
+    margin:0;
+    padding:12px 3px;
+    background:#003366;
+    color:white;
+    font-size:clamp(10px, 2.5vw, 16px);
+    font-weight:bold;
+    white-space:nowrap;
+    border-radius:12px;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media(max-width:600px){
+
+    .modal-ranking{
+        padding:4px;
+    }
+
+    .cuadro-ranking{
+        width:100%;
+        height:98dvh;
+        max-height:98dvh;
+        padding:10px 6px;
+        border-width:4px;
+        border-radius:14px;
+    }
+
+    .cuadro-ranking h2{
+        font-size:22px;
+        margin:4px 0 7px;
+    }
+
+    .cuadro-ranking p{
+        font-size:13px;
+        margin:4px 0;
+    }
+
+    .tabla-ranking-contenedor{
+        margin:8px auto;
+    }
+
+    .tabla-ranking{
+        min-width:700px;
+    }
+
+    .tabla-ranking th,
+    .tabla-ranking td{
+        padding:9px 7px;
+        font-size:13px;
+    }
+
+    .botones-ranking{
+        gap:5px;
+        margin-top:5px;
+        padding-top:7px;
+    }
+
+    .cuadro-ranking .botones-ranking button{
+        flex:1 1 0;
+        min-width:0;
+        padding:11px 2px;
+        font-size:clamp(9px, 2.7vw, 13px);
+        border-radius:9px;
+    }
+}
+
+
+/* =========================================
+   DISEÑO EXCLUSIVO PARA CELULARES
+   OCULTAR TÍTULO Y FIJAR RELOJ ARRIBA
+   ========================================= */
+
+@media screen and (max-width:600px){
+
+    /* OCULTAR TÍTULO PRINCIPAL */
+    .encabezado h2{
+        display:none !important;
+    }
+
+    /* EVITAR ESPACIO VACÍO DEL TÍTULO */
+    .encabezado{
+        min-height:40px;
+        margin:0;
+        padding:0;
+    }
+
+    /* RELOJ FIJO EN ESQUINA SUPERIOR DERECHA */
+    .estadisticas{
+        position:fixed;
+        top:max(8px, env(safe-area-inset-top));
+        right:8px;
+        left:auto;
+        width:auto;
+        z-index:14000;
+
+        display:flex;
+        justify-content:flex-end;
+        align-items:center;
+
+        margin:0;
+        padding:5px 10px;
+        background:rgba(0,0,0,0.82);
+        border:2px solid gold;
+        border-radius:12px;
+
+        line-height:1;
+    }
+
+    /* TAMAÑO Y COLOR DEL RELOJ */
+    .reloj{
+        font-size:23px !important;
+        font-weight:900;
+        color:#ffffff;
+        white-space:nowrap;
+    }
+
+    /* OCULTAR LÍNEA HORIZONTAL EN CELULARES */
+    .encabezado + hr{
+        display:none !important;
+    }
+
+    /* BAJAR FORMULARIO APROXIMADAMENTE DOS FILAS */
+    .tabla-contenedor{
+        margin-top:100px !important;
+    }
+
+}
+
+
+</style>
+</head>
+
+<body>
+
+
+<!-- VENTANA EMERGENTE DE BIENVENIDA -->
+<div id="modalBienvenida" class="modal-bienvenida">
+    <div class="cuadro-bienvenida">
+
+	<div class="onda-sonora">
+	    <span></span>
+	    <span></span>
+	    <span></span>
+	</div>
+
+        <img
+            class="imagen-bienvenida"
+            src="./Estudiante_Simulador_Recepcion_1.png"
+            alt="Simulador de Recepción de Productos"
+        >
+
+        <div class="botones-bienvenida">
+            <button
+                type="button"
+                class="boton-comenzar"
+                onclick="comenzarDesdeBienvenida()"
+            >
+                COMENZAR
+            </button>
+
+	<button
+	    type="button"
+	    class="boton-ranking"
+	    onclick="abrirAccesoRanking()"
+	>
+	    RANKING
+	</button>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- VENTANA DE ACCESO AL RANKING -->
+<div id="modalAccesoRanking" class="modal-acceso-ranking">
+
+    <div class="cuadro-acceso-ranking">
+
+        <h2>🔐 ACCESO AL RANKING</h2>
+
+        <p>INGRESE CONTRASEÑA</p>
+
+        <input
+            type="password"
+            id="claveRanking"
+            maxlength="4"
+            placeholder="••••"
+            autocomplete="off"
+            oninput="this.value=this.value.toUpperCase()"
+        >
+
+        <div class="leyenda-clave">
+            professor's name initials
+        </div>
+
+        <div id="errorClaveRanking">
+            CONTRASEÑA INCORRECTA
+        </div>
+
+        <div class="botones-acceso-ranking">
+
+            <button
+                type="button"
+                onclick="validarClaveRanking()">
+                INGRESAR
+            </button>
+
+            <button
+                type="button"
+                onclick="cerrarAccesoRanking()">
+                CANCELAR
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- VENTANA EMERGENTE DEL RANKING -->
+<div id="modalRanking" class="modal-ranking">
+
+    <div class="cuadro-ranking">
+
+        <h2>🏆 RANKING 🏆</h2>
+
+
+	<div class="encabezado-ranking">
+
+	    <p class="nombre-simulador-ranking">
+        	SIMULADOR RECEPCIÓN PRODUCTOS
+	    </p>
+
+	<div class="total-ranking">
+	    <span id="totalRegistrosRanking">0</span>
+	    <small id="etiquetaTotalRanking">Registros</small>
+	</div>
+
+	</div>
+
+        <div class="tabla-ranking-contenedor">
+
+            <table class="tabla-ranking">
+
+                <thead>
+                    <tr>
+                        <th>FECHA</th>
+                        <th>HORA</th>
+                        <th>PUNTAJE</th>
+                        <th>NOTA</th>
+                        <th>NOMBRE ESTUDIANTE</th>
+                    </tr>
+                </thead>
+
+                <tbody id="cuerpoRanking">
+                    <tr>
+                        <td colspan="5">CARGANDO RANKING...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+	<div class="botones-ranking">
+
+    		<!-- BOTÓN VOLVER -->
+	    	<button
+        		type="button"
+        		onclick="cerrarRanking()">
+	        	VOLVER
+    		</button>
+
+	    	<!-- BOTÓN POR FECHA -->
+    		<button
+        		type="button"
+	        	onclick="ordenarRankingPorFecha()">
+        		POR FECHA
+	    	</button>
+
+    		<!-- BOTÓN POR ESTUDIANTE -->
+	    	<button
+        		type="button"
+        		onclick="ordenarRankingPorEstudiante()">
+	        	POR ESTUDIANTE
+    		</button>
+
+		<!-- BOTÓN CLASIFICADOS -->
+		<button
+		    type="button"
+		    onclick="mostrarClasificados()">
+		    CLASIFICADOS
+		</button>
+
+	</div>
+    </div>
+
+</div>
+
+
+<div id="modalDatos" class="modal-datos">
+    <div class="cuadro-datos">
+        <h2>📦 SIMULADOR RECEPCIÓN PRODUCTOS</h2>
+
+        <input
+            type="text"
+            id="nombreEstudiante"
+            placeholder="Escriba su nombre"
+            oninput="this.value=this.value.toUpperCase()"
+        >
+
+        <button onclick="aceptarDatos()">
+            COMENZAR
+        </button>
+
+    </div>
+</div>
+
+<div class="encabezado">
+
+    <h2>
+        SIMULADOR RECEPCIÓN PRODUCTOS
+        <span class="subtitulo">logistics operations software</span>
+    </h2>
+
+    <div class="estadisticas">
+        <span class="dato-estadistica"><span id="correctas">0</span> 🥇</span>
+        <span class="dato-estadistica"><span id="incorrectas">0</span> ❌</span>
+        <span class="reloj">⏰ <span id="tiempo">240</span></span>
+    </div>
+
+</div>
+
+<hr>
+
+
+<div class="tabla-contenedor"
+     role="region"
+     aria-label="Formulario de recepción; deslice horizontalmente para ver todas las columnas"
+     tabindex="0">
+
+    <table id="tabla"></table>
+
+</div>
+
+
+<div class="botones-control">
+
+    <button onclick="resetJuego()">
+        RESET
+    </button>
+
+    <button onclick="iniciarJuego()">
+        START
+    </button>
+
+    <button onclick="verificar()">
+        CHECK ANSWERS
+    </button>
+
+</div>
+
+<div class="led" id="accion">
+    PRESIONA INICIAR
+</div>
+
+<div id="mensajeZoom" class="mensaje-zoom">
+    <span>🙊</span>
+</div>
+
+<div id="mensajeIncorrecto" class="mensaje-incorrecto">
+    <span>✕</span>
+</div>
+
+<div id="mensajeCorrecto" class="mensaje-correcto"></div>
+
+<div id="mensajeNotaFinal" class="mensaje-nota-final">
+
+    <div class="cuadro-nota-final">
+
+	<div class="titulo-simulador-final">
+	    📦 Simulador Recepción Productos
+	</div>
+
+	<hr class="linea-nota-final">
+
+	<div class="titulo-nota">
+	    NOTA FINAL
+	</div>
+
+	<div id="nombreFinal"></div>
+
+<div id="notaFinal">
+    1,0
+</div>
+
+<!-- ESTADÍSTICA FINAL EN UNA SOLA FILA -->
+<div class="estadistica-final">
+
+    <span class="estadistica-correctas">
+        ✔ CORRECTAS: <span id="correctasFinal">0</span>
+    </span>
+
+    <span class="estadistica-erradas">
+        ✖ ERRADAS: <span id="erradasFinal">0</span>
+    </span>
+
+    <span class="estadistica-pendientes">
+        ⏳ PENDIENTES: <span id="pendientesFinal">0</span>
+    </span>
+
+</div>
+
+<div id="resultadoFinal"></div>
+
+        <div id="fechaHoraFinal"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+const tipos = ["A","B","C","D","E"];
+
+const docs = [
+    "FACTURA ELECTRÓNICA",
+    "GUÍA DE DESPACHO",
+    "NOTA DE CRÉDITO",
+    "NOTA DE DÉBITO"
+];
+
+const proveedores = [
+    "FALABELLA",
+    "RIPLEY",
+    "PARIS",
+    "SODIMAC",
+    "EASY",
+    "CONSTRUMART",
+    "SALCOBRAND",
+    "AHUMADA",
+    "CRUZ VERDE"
+];
+
+const recepcionistas = [
+    "ANDREA",
+    "MONSERRAT",
+    "CAMILA",
+    "FELIPE",
+    "FERNANDO",
+    "MARCELO"
+];
+
+const precios = [
+    10000, 15000, 20000, 25000, 30000,
+    35000, 40000, 45000, 50000, 55000,
+    60000, 65000, 70000, 75000, 80000,
+    85000, 90000, 95000, 100000
+];
+
+let correctas = 0;
+let incorrectas = 0;
+let bloqueadoTemporal = false;
+
+// =====================================
+// PREGUNTAS DE ALTERNATIVAS
+// =====================================
+
+let preguntasAlternativas = [];
+let respuestaAlternativa = null;
+
+
+// =====================================
+// CONFIGURACIÓN DEL RANKING
+// =====================================
+
+/* const URL_RANKING =
+    "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT"; */
+
+const URL_RANKING =
+    "https://script.google.com/macros/s/AKfycbz3BCQIjtBGOsNWnV3cEAmdy1-C9K6dWzQhxokT7GPu9gutH7EhU5sMTWiapny17X_2HA/exec";
+
+// NOTA MÍNIMA PARA INGRESAR AL RANKING
+const NOTA_MINIMA_RANKING = 6.5;
+
+
+let tiempo = 150;
+let intervalo;
+let acciones = [];
+let indice = 0;
+let bloqueado = false;
+
+
+function crearTabla(){
+
+    const tabla =
+        document.getElementById("tabla");
+
+    tabla.innerHTML = "";
+
+    let header =
+        document.createElement("tr");
+
+    header.innerHTML = `
+
+        <th class="col-prod">
+            PROD.
+        </th>
+
+        <th style="width:150px;">
+            FECHA COMPRA
+        </th>
+
+        <th>
+            PROVEEDOR
+        </th>
+
+        <th>
+            RECEPCIONISTA
+        </th>
+
+        <th class="doc">
+            DOCUMENTO
+        </th>
+
+        <th>
+            N° DOCUMENTO
+        </th>
+
+        <th class="col-cant">
+            CANT.
+        </th>
+
+        <th>
+            PRECIO
+        </th>
+
+        <th>
+            TOTAL
+        </th>
+
+    `;
+
+    tabla.appendChild(header);
+
+
+    // Distribución inicial aleatoria
+    let coloresFilas = [
+        0,1,2,3,4
+    ];
+
+    coloresFilas.sort(
+        () => Math.random() - 0.5
+    );
+
+
+    for(let i=0; i<5; i++){
+
+        let tr =
+            document.createElement("tr");
+
+        tr.className =
+            "fila" + coloresFilas[i];
+
+
+        tr.innerHTML = `
+
+        <td class="col-prod">
+
+            <select
+                id="tipo${i}"
+                onchange="procesarRespuestaAutomatica()"
+            >
+
+                ${tipos.map(
+                    t => `<option>${t}</option>`
+                ).join("")}
+
+            </select>
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="date"
+                id="fecha${i}"
+                style="width:130px; font-size:18px;"
+                onchange="procesarRespuestaAutomatica()"
+            >
+
+        </td>
+
+
+        <td>
+
+            <select
+                class="proveedor"
+                id="proveedor${i}"
+                onchange="procesarRespuestaAutomatica()"
+            >
+
+                ${proveedores.map(
+                    p => `<option>${p}</option>`
+                ).join("")}
+
+            </select>
+
+        </td>
+
+
+        <td>
+
+            <select
+                class="recepcionista"
+                id="recepcionista${i}"
+                onchange="procesarRespuestaAutomatica()"
+            >
+
+                ${recepcionistas.map(
+                    r => `<option>${r}</option>`
+                ).join("")}
+
+            </select>
+
+        </td>
+
+
+        <td>
+
+            <select
+                class="doc"
+                id="doc${i}"
+                onchange="procesarRespuestaAutomatica()"
+            >
+
+                ${docs.map(
+                    d => `<option>${d}</option>`
+                ).join("")}
+
+            </select>
+
+        </td>
+
+
+        <td>
+
+            <input
+                type="number"
+                id="num${i}"
+                min="10011"
+                max="99999"
+                onkeydown="procesarConEnter(event)"
+            >
+
+        </td>
+
+
+        <td class="col-cant">
+
+            <input
+                type="number"
+                id="cant${i}"
+                oninput="calcular(${i})"
+                onkeydown="procesarConEnter(event)"
+            >
+
+        </td>
+
+
+        <td class="money col-precio">
+
+            <select
+                id="precio${i}"
+                onchange="
+                    calcular(${i});
+                    procesarRespuestaAutomatica()
+                "
+            >
+
+                ${precios.map(
+                    p =>
+                    `<option value="${p}">
+                        $${formatearMiles(p)}
+                    </option>`
+                ).join("")}
+
+            </select>
+
+        </td>
+
+
+        <td class="money">
+
+            <input
+                type="text"
+                class="total"
+                id="total${i}"
+                readonly
+            >
+
+        </td>
+
+        `;
+
+
+        tabla.appendChild(tr);
+
+
+        // TIPO PRODUCTO
+        let tipo =
+            tipos[
+                Math.floor(
+                    Math.random() * tipos.length
+                )
+            ];
+
+        document.getElementById(
+            `tipo${i}`
+        ).value = tipo;
+
+
+        // FECHA COMPRA
+        let fecha = new Date();
+
+        fecha.setDate(
+            fecha.getDate() +
+            Math.floor(Math.random() * 10)
+        );
+
+        document.getElementById(
+            `fecha${i}`
+        ).value =
+            fecha.toISOString().split("T")[0];
+
+
+        // NÚMERO DOCUMENTO
+        let numero =
+            Math.floor(
+                Math.random() *
+                (99999 - 10011 + 1)
+            ) + 10011;
+
+
+        // CANTIDAD
+        let cantidad =
+            Math.floor(
+                Math.random() *
+                (99 - 10 + 1)
+            ) + 10;
+
+
+        // PRECIO
+        let precio =
+            precios[
+                Math.floor(
+                    Math.random() *
+                    precios.length
+                )
+            ];
+
+
+        // DOCUMENTO
+        let documento =
+            docs[
+                Math.floor(
+                    Math.random() *
+                    docs.length
+                )
+            ];
+
+
+        // PROVEEDOR
+        let proveedor =
+            proveedores[
+                Math.floor(
+                    Math.random() *
+                    proveedores.length
+                )
+            ];
+
+
+        // RECEPCIONISTA
+        let recepcionista =
+            recepcionistas[
+                Math.floor(
+                    Math.random() *
+                    recepcionistas.length
+                )
+            ];
+
+
+        document.getElementById(
+            `proveedor${i}`
+        ).value = proveedor;
+
+
+        document.getElementById(
+            `recepcionista${i}`
+        ).value = recepcionista;
+
+
+        document.getElementById(
+            `num${i}`
+        ).value = numero;
+
+
+        document.getElementById(
+            `cant${i}`
+        ).value = cantidad;
+
+
+        document.getElementById(
+            `precio${i}`
+        ).value = precio;
+
+
+        document.getElementById(
+            `doc${i}`
+        ).value = documento;
+
+
+        calcular(i);
+    }
+}
+
+
+function limpiarNumero(valor){
+
+    return Number(
+        String(valor).replace(/\./g,'')
+    ) || 0;
+
+}
+
+
+function formatearMiles(num){
+
+    return num.toString().replace(
+        /\B(?=(\d{3})+(?!\d))/g,
+        "."
+    );
+
+}
+
+
+function formatearPrecio(i){
+
+    let input =
+        document.getElementById(`precio${i}`);
+
+    let limpio =
+        limpiarNumero(input.value);
+
+    input.value =
+        formatearMiles(limpio);
+
+    calcular(i);
+
+}
+
+
+function calcular(i){
+
+    let c =
+        limpiarNumero(
+            document.getElementById(
+                `cant${i}`
+            ).value
+        );
+
+
+    let p =
+        limpiarNumero(
+            document.getElementById(
+                `precio${i}`
+            ).value
+        );
+
+
+    let total = c * p;
+
+
+    document.getElementById(
+        `total${i}`
+    ).value =
+        formatearMiles(total);
+
+}
+
+
+// GENERAR 30 ACCIONES: PREGUNTAS
+function generarAcciones(){
+
+    acciones = [];
+
+
+    for(let i=0; i<30; i++){
+
+        let fila =
+            Math.floor(
+                Math.random() * 5
+            );
+
+
+        let tipoAccion =
+            Math.floor(
+                Math.random() * 8
+            );
+
+
+        let accion = { fila };
+
+
+        switch(tipoAccion){
+
+            case 0:
+
+                accion.tipo =
+                    "cantidad";
+
+                accion.valor =
+                    Math.floor(
+                        Math.random() *
+                        (99 - 10 + 1)
+                    ) + 10;
+
+                break;
+
+
+            case 1:
+
+                accion.tipo =
+                    "precio";
+
+                accion.valor =
+                    precios[
+                        Math.floor(
+                            Math.random() *
+                            precios.length
+                        )
+                    ];
+
+                break;
+
+
+            case 2:
+
+                accion.tipo =
+                    "documento";
+
+                accion.valor =
+                    docs[
+                        Math.floor(
+                            Math.random() *
+                            docs.length
+                        )
+                    ];
+
+                break;
+
+
+            case 3:
+
+                accion.tipo =
+                    "numero";
+
+                accion.valor =
+                    Math.floor(
+                        Math.random() *
+                        (99999 - 10011 + 1)
+                    ) + 10011;
+
+                break;
+
+
+            case 4:
+
+                accion.tipo =
+                    "tipo";
+
+                accion.valor =
+                    tipos[
+                        Math.floor(
+                            Math.random() *
+                            tipos.length
+                        )
+                    ];
+
+                break;
+
+
+            case 5:
+
+                accion.tipo =
+                    "fecha";
+
+                let fecha =
+                    new Date();
+
+                fecha.setDate(
+                    fecha.getDate() +
+                    Math.floor(
+                        Math.random() * 10
+                    )
+                );
+
+                accion.valor =
+                    fecha.toISOString()
+                        .split("T")[0];
+
+                break;
+
+
+            case 6:
+
+                accion.tipo =
+                    "proveedor";
+
+                accion.valor =
+                    proveedores[
+                        Math.floor(
+                            Math.random() *
+                            proveedores.length
+                        )
+                    ];
+
+                break;
+
+
+            case 7:
+
+                accion.tipo =
+                    "recepcionista";
+
+                accion.valor =
+                    recepcionistas[
+                        Math.floor(
+                            Math.random() *
+                            recepcionistas.length
+                        )
+                    ];
+
+                break;
+        }
+
+
+        acciones.push(accion);
+    }
+}
+
+
+// =============================================
+// GENERAR 18 PREGUNTAS DE SELECCIÓN MÚLTIPLE
+// BASADAS EN LAS 9 COLUMNAS DEL FORMULARIO
+// =============================================
+
+function generarPreguntasAlternativas(){
+
+    preguntasAlternativas = [];
+
+    const campos = [
+        {
+            nombre:"TIPO DE PRODUCTO",
+            id:"tipo",
+            formato:v=>v
+        },
+        {
+            nombre:"FECHA DE COMPRA",
+            id:"fecha",
+            formato:v=>v
+        },
+        {
+            nombre:"PROVEEDOR",
+            id:"proveedor",
+            formato:v=>v
+        },
+        {
+            nombre:"RECEPCIONISTA",
+            id:"recepcionista",
+            formato:v=>v
+        },
+        {
+            nombre:"DOCUMENTO",
+            id:"doc",
+            formato:v=>v
+        },
+        {
+            nombre:"NÚMERO DE DOCUMENTO",
+            id:"num",
+            formato:v=>v
+        },
+        {
+            nombre:"CANTIDAD",
+            id:"cant",
+            formato:v=>v
+        },
+        {
+            nombre:"PRECIO",
+            id:"precio",
+            formato:v=>"$"+formatearMiles(Number(v))
+        },
+        {
+            nombre:"TOTAL",
+            id:"total",
+            formato:v=>"$"+v
+        }
+    ];
+
+    // Dos preguntas por cada columna
+    let seleccion = [];
+
+    campos.forEach(campo=>{
+        seleccion.push(campo,campo);
+    });
+
+    // Mezclar las 18 preguntas
+    seleccion.sort(()=>Math.random()-0.5);
+
+    seleccion.forEach(campo=>{
+
+        // Seleccionar una fila aleatoria
+        const fila = Math.floor(Math.random()*5);
+
+        const elemento = document.getElementById(
+            campo.id + fila
+        );
+
+        const respuesta = elemento.value;
+
+        // Obtener valores distractores de otras filas
+        let distractores = [];
+
+        for(let i=0;i<5;i++){
+
+            if(i===fila) continue;
+
+            const valor = document.getElementById(
+                campo.id + i
+            ).value;
+
+            if(
+                valor !== respuesta &&
+                !distractores.includes(valor)
+            ){
+                distractores.push(valor);
+            }
+        }
+
+        // Completar con valores aleatorios si faltan
+        while(distractores.length<2){
+
+            const valor = String(
+                Math.floor(Math.random()*90000)+10000
+            );
+
+            if(
+                valor !== respuesta &&
+                !distractores.includes(valor)
+            ){
+                distractores.push(valor);
+            }
+        }
+
+        // Crear las tres alternativas
+        let alternativas = [
+            respuesta,
+            distractores[0],
+            distractores[1]
+        ];
+
+        // Mezclar alternativas
+        alternativas.sort(()=>Math.random()-0.5);
+
+        preguntasAlternativas.push({
+
+            tipo:"alternativa",
+
+            fila:fila,
+
+            nombre:campo.nombre,
+
+            respuesta:String(respuesta),
+
+            formato:campo.formato,
+
+            alternativas:alternativas.map(String)
+
+        });
+
+    });
+
+}
+
+
+// ======================================
+// BLOQUEAR COMPLETAMENTE EL JUEGO
+// ======================================
+function bloquearInterfaz(){
+
+    // Bloquear todos los campos de la tabla
+    document.querySelectorAll(
+        "#tabla input, #tabla select"
+    ).forEach(campo => {
+        campo.disabled = true;
+    });
+
+    // Bloquear START y CHECK ANSWERS
+    const botones = document.querySelectorAll(
+        ".botones-control button"
+    );
+
+    botones[1].disabled = true; // START
+    botones[2].disabled = true; // CHECK ANSWERS
+
+    // Mantener habilitado RESET
+    botones[0].disabled = false;
+}
+
+// ======================================
+// FINALIZAR EL JUEGO
+// ======================================
+function finalizarJuego(){
+
+    if(bloqueado){
+        return;
+    }
+
+    // Bloquear el juego
+    bloqueado = true;
+
+    // Detener el reloj
+    clearInterval(intervalo);
+
+    // Mostrar mensaje
+    document.getElementById(
+        "accion"
+    ).innerText = "JUEGO TERMINADO";
+
+    // Bloquear todos los controles
+    bloquearInterfaz();
+
+    // Mostrar nota final
+    mostrarNotaFinal();
+}
+
+function mostrarNotaFinal(){
+
+    // TOTAL REAL DE PREGUNTAS GENERADAS
+    const totalPreguntas = acciones.length;
+
+    // CALCULAR PREGUNTAS PENDIENTES
+    const pendientes =
+        totalPreguntas - correctas - incorrectas;
+
+    // CALCULAR PUNTAJE
+    const puntaje = correctas;
+
+    // CALCULAR NOTA FINAL
+    let nota = totalPreguntas > 0
+        ? 1 + (puntaje / totalPreguntas) * 6
+        : 1;
+
+    // LIMITAR NOTA ENTRE 1,0 Y 7,0
+    nota = Math.min(7, Math.max(1, nota));
+
+// CONSERVAR NOTA NUMÉRICA PARA COMPARAR
+const notaNumerica = Number(nota.toFixed(1));
+
+// FORMATO CON UN DECIMAL PARA MOSTRAR
+nota = notaNumerica.toFixed(1).replace(".", ",");
+
+    // NOMBRE DEL ESTUDIANTE
+    const nombre = document.getElementById(
+        "nombreEstudiante"
+    ).value;
+
+    document.getElementById(
+        "nombreFinal"
+    ).innerText = nombre.toUpperCase();
+
+    // MOSTRAR NOTA
+    document.getElementById(
+        "notaFinal"
+    ).innerText = nota;
+
+    // MOSTRAR ESTADÍSTICAS
+    document.getElementById(
+        "correctasFinal"
+    ).innerText = correctas;
+
+    document.getElementById(
+        "erradasFinal"
+    ).innerText = incorrectas;
+
+    document.getElementById(
+        "pendientesFinal"
+    ).innerText = pendientes;
+
+    // FECHA Y HORA
+    const ahora = new Date();
+
+    const fecha = ahora.toLocaleDateString(
+        "es-CL",
+        {
+            day:"2-digit",
+            month:"2-digit",
+            year:"numeric"
+        }
+    );
+
+    const hora = ahora.toLocaleTimeString(
+        "es-CL",
+        {
+            hour:"2-digit",
+            minute:"2-digit",
+            second:"2-digit",
+            hour12:false
+        }
+    );
+
+    document.getElementById(
+        "fechaHoraFinal"
+    ).innerText =
+        `📆 ${fecha} | ⏰ ${hora}`;
+
+// MOSTRAR VENTANA DE NOTA FINAL
+document.getElementById(
+    "mensajeNotaFinal"
+).style.display = "flex";
+
+// =====================================
+// INGRESAR AL RANKING SI OBTIENE 6,5 O MÁS
+// =====================================
+
+/* if(notaNumerica >= NOTA_MINIMA_RANKING){
+
+    // Guardar resultado en Google Sheets
+    guardarEnRanking(
+        nombre,
+        tiempo,
+        notaNumerica
+    );
+
+    // Mostrar ranking después de enviar el resultado
+    setTimeout(()=>{
+
+        abrirRanking();
+
+    },1500);
+ }
+} */
+
+// =====================================
+// REGISTRAR A TODOS LOS JUGADORES
+// INDEPENDIENTE DE SU NOTA FINAL
+// =====================================
+
+// Guardar resultado en Google Sheets
+guardarEnRanking(
+    nombre,
+    tiempo,
+    notaNumerica
+);
+
+// Mostrar ranking después de enviar el resultado
+setTimeout(()=>{
+
+    abrirRanking();
+
+},1500);
+
+}
+
+// =====================================
+// GUARDAR RESULTADO EN GOOGLE SHEETS
+// =====================================
+
+async function guardarEnRanking(nombre, puntaje, nota){
+
+    /* if(nota < NOTA_MINIMA_RANKING){
+        return;
+    } */
+
+    const ahora = new Date();
+
+    const datos = {
+
+        // Fecha ISO para ordenar correctamente
+        fecha:
+            ahora.getFullYear() + "-" +
+            String(ahora.getMonth()+1).padStart(2,"0") + "-" +
+            String(ahora.getDate()).padStart(2,"0"),
+
+        hora:
+            ahora.toLocaleTimeString("es-CL",{
+                hour:"2-digit",
+                minute:"2-digit",
+                second:"2-digit",
+                hour12:false
+            }),
+
+        nombre: nombre.toUpperCase(),
+
+        // Puntaje: segundos restantes
+        puntaje: puntaje,
+
+        nota: nota
+    };
+
+    try{
+
+        await fetch(URL_RANKING,{
+            method:"POST",
+            mode:"no-cors",
+            headers:{
+                "Content-Type":"text/plain;charset=utf-8"
+            },
+            body:JSON.stringify(datos)
+        });
+
+    }catch(error){
+
+        console.error("Error al enviar el ranking:",error);
+    }
+}
+
+// =====================================
+// NORMALIZAR FECHA Y HORA DEL RANKING
+// =====================================
+
+function normalizarFecha(fecha){
+
+    if(!fecha) return "";
+
+    const valor = String(fecha).trim();
+
+    // FORMATO AAAA-MM-DD
+    let partes = valor.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
+    if(partes){
+        return `${partes[3].padStart(2,"0")}/${partes[2].padStart(2,"0")}/${partes[1]}`;
+    }
+
+    // FORMATO DD/MM/AAAA
+    partes = valor.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+
+    if(partes){
+        return `${partes[1].padStart(2,"0")}/${partes[2].padStart(2,"0")}/${partes[3]}`;
+    }
+
+    // SI NO RECONOCE EL FORMATO, CONSERVA EL VALOR
+    return valor;
+}
+
+
+function normalizarHora(hora){
+
+    if(!hora) return "";
+
+    const valor = String(hora).trim();
+
+    const partes = valor.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+
+    if(!partes) return valor;
+
+    const hh = partes[1].padStart(2,"0");
+    const mm = partes[2].padStart(2,"0");
+    const ss = (partes[3] || "00").padStart(2,"0");
+
+    return `${hh}:${mm}:${ss}`;
+}
+
+
+// =====================================
+// CONSULTAR RANKING EN GOOGLE SHEETS
+// =====================================
+
+function cargarRanking(){
+
+    const cuerpo = document.getElementById(
+        "cuerpoRanking"
+    );
+
+    cuerpo.innerHTML = `
+        <tr>
+            <td colspan="5">CARGANDO RANKING...</td>
+        </tr>
+    `;
+
+    window.recibirRanking = function(datos){
+
+        cuerpo.innerHTML = "";
+
+	// CONSERVAR LOS REGISTROS RECIBIDOS
+	window.datosRankingActuales = datos || [];
+
+
+	// ACTUALIZAR TOTAL DE REGISTROS RECIBIDOS
+
+	const totalRegistros = document.getElementById(
+	    "totalRegistrosRanking"
+	);
+
+	if(totalRegistros){
+
+	    totalRegistros.textContent =
+        	(datos || []).length;
+
+	}
+
+
+        if(!datos || datos.length === 0){
+
+            cuerpo.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        TODAVÍA NO HAY ESTUDIANTES EN EL RANKING
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+/*        datos.forEach((jugador, indice)=>{
+
+            const fila = document.createElement("tr");
+
+	// CONVERTIR FECHA A FORMATO AAAA/MM/DD
+	const partes = String(jugador.fecha || "").split("-");
+
+	const fechaMostrar =
+	    partes.length === 3
+	    ? `${partes[0]}/${partes[1]}/${partes[2]}`
+	    : jugador.fecha || "";
+
+	const horaMostrar = normalizarHora(jugador.hora);
+
+            fila.innerHTML = `
+		<td>${fechaMostrar}</td>
+		<td>${horaMostrar}</td>
+                <td>${jugador.puntaje}</td>
+                <td>${Number(jugador.nota).toFixed(1).replace(".",",")}</td>
+                <td></td>
+            `;
+
+            // Nombre como texto, no como HTML
+            fila.cells[4].textContent = jugador.nombre;
+
+            cuerpo.appendChild(fila);
+        });*/
+
+	// MOSTRAR LOS REGISTROS ORDENADOS POR FECHA
+	ordenarRankingPorFecha();
+  
+  };
+
+    const script = document.createElement("script");
+
+    script.src =
+        URL_RANKING +
+        "?callback=recibirRanking&nocache=" +
+        Date.now();
+
+    script.onerror = function(){
+
+        cuerpo.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    NO SE PUDO CARGAR EL RANKING
+                </td>
+            </tr>
+        `;
+    };
+
+    document.getElementById("modalRanking")
+        .appendChild(script);
+}
+
+
+// =====================================
+// CONTROL DE ACCESO AL RANKING
+// =====================================
+
+const CLAVE_RANKING = "JFVH";
+
+function abrirAccesoRanking(){
+
+    const modal = document.getElementById(
+        "modalAccesoRanking"
+    );
+
+    const campo = document.getElementById(
+        "claveRanking"
+    );
+
+    document.getElementById(
+        "errorClaveRanking"
+    ).style.display = "none";
+
+    campo.value = "";
+
+    modal.style.display = "flex";
+
+    setTimeout(()=>{
+        campo.focus();
+    },100);
+}
+
+
+// VALIDAR CONTRASEÑA
+
+function validarClaveRanking(){
+
+    const campo = document.getElementById(
+        "claveRanking"
+    );
+
+    const clave = campo.value.trim().toUpperCase();
+
+    if(clave === CLAVE_RANKING){
+
+        // Cerrar ventana de contraseña
+        cerrarAccesoRanking();
+
+        // Abrir ranking existente
+        abrirRanking();
+
+    }else{
+
+        // Mostrar mensaje de error
+        document.getElementById(
+            "errorClaveRanking"
+        ).style.display = "block";
+
+        campo.value = "";
+        campo.focus();
+    }
+}
+
+
+// CERRAR VENTANA DE CONTRASEÑA
+
+function cerrarAccesoRanking(){
+
+    document.getElementById(
+        "modalAccesoRanking"
+    ).style.display = "none";
+
+    document.getElementById(
+        "claveRanking"
+    ).value = "";
+}
+
+
+// PERMITIR INGRESAR CON LA TECLA ENTER
+
+document.getElementById(
+    "claveRanking"
+).addEventListener("keydown",function(event){
+
+    if(event.key === "Enter"){
+
+        validarClaveRanking();
+    }
+
+});
+
+// =====================================
+// ORDENAR RANKING POR ESTUDIANTE
+// =====================================
+
+function ordenarRankingPorEstudiante(){
+
+    const cuerpo = document.getElementById(
+        "cuerpoRanking"
+    );
+
+    // Recuperar los registros cargados
+    const datos = window.datosRankingActuales || [];
+
+    if(datos.length === 0){
+
+        return;
+    }
+
+// ACTUALIZAR ETIQUETA DEL CONTADOR
+document.getElementById(
+    "etiquetaTotalRanking"
+).textContent = "Registros";
+
+// ACTUALIZAR CANTIDAD DE REGISTROS
+document.getElementById(
+    "totalRegistrosRanking"
+).textContent = datos.length;
+
+
+    // Crear una copia para no modificar el orden original
+    const datosOrdenados = [...datos];
+
+    // ORDENAR:
+    // 1. Nombre del estudiante A-Z
+    // 2. Fecha más reciente
+    // 3. Hora más reciente
+    // 4. Mayor puntaje
+    // 5. Mayor nota final
+
+    datosOrdenados.sort((a,b)=>{
+
+        // Primero: nombre del estudiante
+        let comparacion = String(a.nombre || "").localeCompare(
+            String(b.nombre || ""),
+            "es",
+            { sensitivity:"base" }
+        );
+
+        if(comparacion !== 0){
+            return comparacion;
+        }
+
+        // Segundo: fecha descendente
+        comparacion = String(b.fecha || "").localeCompare(
+            String(a.fecha || "")
+        );
+
+        if(comparacion !== 0){
+            return comparacion;
+        }
+
+        // Tercero: hora descendente
+        comparacion = String(b.hora || "").localeCompare(
+            String(a.hora || "")
+        );
+
+        if(comparacion !== 0){
+            return comparacion;
+        }
+
+        // Cuarto: puntaje descendente
+        comparacion = Number(b.puntaje || 0) -
+                     Number(a.puntaje || 0);
+
+        if(comparacion !== 0){
+            return comparacion;
+        }
+
+        // Quinto: nota final descendente
+        return Number(b.nota || 0) -
+               Number(a.nota || 0);
+
+    });
+
+    // Limpiar tabla
+    cuerpo.innerHTML = "";
+
+    // Mostrar registros ordenados
+    datosOrdenados.forEach(jugador=>{
+
+        const fila = document.createElement("tr");
+
+const partesFecha = String(jugador.fecha || "").split("-");
+
+const fechaMostrar =
+    partesFecha.length === 3
+    ? `${partesFecha[0]}/${partesFecha[1]}/${partesFecha[2]}`
+    : jugador.fecha || "";
+
+const horaMostrar = normalizarHora(jugador.hora);
+
+        fila.innerHTML = `
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        `;
+
+        fila.cells[0].textContent = fechaMostrar || "";
+
+        fila.cells[1].textContent = horaMostrar;
+        fila.cells[2].textContent = jugador.puntaje ?? "";
+        fila.cells[3].textContent =
+            Number(jugador.nota).toFixed(1).replace(".",",");
+
+        fila.cells[4].textContent = jugador.nombre || "";
+
+        cuerpo.appendChild(fila);
+
+    });
+
+}
+
+// =====================================
+// MOSTRAR SOLAMENTE JUGADORES CLASIFICADOS
+// NOTA FINAL IGUAL O SUPERIOR A 6,5
+// =====================================
+
+function mostrarClasificados(){
+
+    const cuerpo = document.getElementById(
+        "cuerpoRanking"
+    );
+
+    // RECUPERAR LOS REGISTROS CARGADOS
+    const datos = window.datosRankingActuales || [];
+
+    // FILTRAR NOTAS IGUALES O SUPERIORES A 6,5
+    const clasificados = datos.filter(jugador =>
+        Number(jugador.nota) >= 6.5
+    );
+
+    // ACTUALIZAR CANTIDAD DE CLASIFICADOS
+    document.getElementById(
+        "totalRegistrosRanking"
+    ).textContent = clasificados.length;
+
+    // CAMBIAR ETIQUETA DEL CONTADOR
+	document.getElementById(
+	    "etiquetaTotalRanking"
+	).textContent = "Nota 6,5 o superior";
+
+    // LIMPIAR TABLA
+    cuerpo.innerHTML = "";
+
+    // VERIFICAR SI EXISTEN CLASIFICADOS
+    if(clasificados.length === 0){
+
+        cuerpo.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    NO HAY JUGADORES CLASIFICADOS
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    // MOSTRAR SOLAMENTE LOS CLASIFICADOS
+    clasificados.forEach(jugador=>{
+
+        const fila = document.createElement("tr");
+
+        const partesFecha = String(
+            jugador.fecha || ""
+        ).split("-");
+
+        const fechaMostrar =
+            partesFecha.length === 3
+            ? `${partesFecha[0]}/${partesFecha[1]}/${partesFecha[2]}`
+            : jugador.fecha || "";
+
+        const horaMostrar = normalizarHora(jugador.hora);
+
+        fila.innerHTML = `
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        `;
+
+        fila.cells[0].textContent = fechaMostrar;
+        fila.cells[1].textContent = horaMostrar;
+        fila.cells[2].textContent = jugador.puntaje ?? "";
+
+        fila.cells[3].textContent =
+            Number(jugador.nota).toFixed(1).replace(".",",");
+
+        fila.cells[4].textContent = jugador.nombre || "";
+
+        cuerpo.appendChild(fila);
+
+    });
+
+}
+
+// =====================================
+// ORDENAR RANKING POR FECHA
+// =====================================
+
+function ordenarRankingPorFecha(){
+
+    const cuerpo = document.getElementById(
+        "cuerpoRanking"
+    );
+
+    // RECUPERAR LOS REGISTROS CARGADOS
+    const datos = window.datosRankingActuales || [];
+
+    if(datos.length === 0){
+
+        return;
+    }
+
+// ACTUALIZAR ETIQUETA DEL CONTADOR
+document.getElementById(
+    "etiquetaTotalRanking"
+).textContent = "Registros";
+
+// ACTUALIZAR CANTIDAD DE REGISTROS
+document.getElementById(
+    "totalRegistrosRanking"
+).textContent = datos.length;
+
+
+    // CREAR COPIA DE LOS REGISTROS
+    const datosOrdenados = [...datos];
+
+    // ORDENAR:
+    // 1. FECHA: MÁS RECIENTE PRIMERO
+    // 2. HORA: MÁS RECIENTE PRIMERO
+    // 3. PUNTAJE: MAYOR A MENOR
+    // 4. NOTA FINAL: MAYOR A MENOR
+
+    datosOrdenados.sort((a,b)=>{
+
+        // PRIMERO: FECHA DESCENDENTE
+        // Formato ISO: AAAA-MM-DD
+
+        let comparacion = String(b.fecha || "").localeCompare(
+            String(a.fecha || "")
+        );
+
+        if(comparacion !== 0){
+
+            return comparacion;
+        }
+
+        // SEGUNDO: HORA DESCENDENTE
+
+        comparacion = String(b.hora || "").localeCompare(
+            String(a.hora || "")
+        );
+
+        if(comparacion !== 0){
+
+            return comparacion;
+        }
+
+        // TERCERO: PUNTAJE DESCENDENTE
+
+        comparacion = Number(b.puntaje || 0) -
+                     Number(a.puntaje || 0);
+
+        if(comparacion !== 0){
+
+            return comparacion;
+        }
+
+        // CUARTO: NOTA FINAL DESCENDENTE
+
+        return Number(b.nota || 0) -
+               Number(a.nota || 0);
+
+    });
+
+
+    // LIMPIAR TABLA
+    cuerpo.innerHTML = "";
+
+
+    // MOSTRAR REGISTROS ORDENADOS
+    datosOrdenados.forEach(jugador=>{
+
+        const fila = document.createElement("tr");
+
+const partesFecha = String(jugador.fecha || "").split("-");
+
+const fechaMostrar =
+    partesFecha.length === 3
+    ? `${partesFecha[0]}/${partesFecha[1]}/${partesFecha[2]}`
+    : jugador.fecha || "";
+
+const horaMostrar = normalizarHora(jugador.hora);
+
+        fila.innerHTML = `
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        `;
+
+        fila.cells[0].textContent = fechaMostrar || "";
+
+        fila.cells[1].textContent = horaMostrar;
+        fila.cells[2].textContent = jugador.puntaje ?? "";
+
+        fila.cells[3].textContent =
+            Number(jugador.nota).toFixed(1).replace(".",",");
+
+        fila.cells[4].textContent = jugador.nombre || "";
+
+        cuerpo.appendChild(fila);
+
+    });
+
+}
+
+// =====================================
+// ABRIR Y CERRAR VENTANA DEL RANKING
+// =====================================
+
+function abrirRanking(){
+
+    document.getElementById(
+        "modalRanking"
+    ).style.display = "flex";
+
+    cargarRanking();
+}
+
+function cerrarRanking(){
+
+    document.getElementById(
+        "modalRanking"
+    ).style.display = "none";
+}
+
+function iniciarJuego(){
+
+    clearInterval(intervalo);
+
+    correctas = 0;
+    tiempo = 240;
+    indice = 0;
+    bloqueado = false;
+
+	// HABILITAR NUEVAMENTE LOS CAMPOS
+	document.querySelectorAll(
+	    "#tabla input, #tabla select"
+	).forEach(campo => {
+	    campo.disabled = false;
+	});
+
+	// HABILITAR START Y CHECK ANSWERS
+	const botones = document.querySelectorAll(
+	    ".botones-control button"
+	);
+
+	botones[1].disabled = false;
+	botones[2].disabled = false;
+
+
+    document.getElementById(
+        "correctas"
+    ).innerText = 0;
+
+
+    incorrectas = 0;
+
+
+    document.getElementById(
+        "incorrectas"
+    ).innerText = 0;
+
+
+// GENERAR LAS 30 ACCIONES HABITUALES
+generarAcciones();
+
+// GENERAR LAS 18 PREGUNTAS ADICIONALES
+generarPreguntasAlternativas();
+
+// AGREGARLAS A LA EVALUACIÓN
+acciones.push(...preguntasAlternativas);
+
+
+    intervalo =
+        setInterval(()=>{
+
+            tiempo--;
+
+            document.getElementById(
+                "tiempo"
+            ).innerText =
+                tiempo;
+
+
+	if(tiempo <= 0){
+
+	    document.getElementById(
+	        "accion"
+	    ).innerText = "TIEMPO TERMINADO";
+
+	    finalizarJuego();
+	}
+	        },1000);
+
+
+    siguienteAccion();
+}
+
+
+function siguienteAccion(){
+
+if(bloqueado){
+    return;
+}
+
+// SI YA SE RESPONDIERON TODAS LAS PREGUNTAS
+if(indice >= acciones.length){
+
+    finalizarJuego();
+
+    return;
+}
+
+    let a =
+        acciones[indice];
+
+    respuestaAlternativa = null;
+
+    let texto = "";
+
+
+    switch(a.tipo){
+
+        case "cantidad":
+
+            texto =
+                `PREGUNTA: EN FILA #${
+                    a.fila + 1
+                } INGRESAR <b>[CANTIDAD ${
+                    a.valor
+                }]</b>`;
+
+            break;
+
+
+        case "precio":
+
+            texto =
+                `Pregunta: EN FILA #${
+                    a.fila + 1
+                } INGRESAR <b>[PRECIO $${
+                    formatearMiles(a.valor)
+                }]</b>`;
+
+            break;
+
+
+        case "documento":
+
+            texto =
+                `pregunta: EN FILA #${
+                    a.fila + 1
+                } SELECCIONAR <b>[${a.valor}]</b>`;
+
+            break;
+
+
+        case "numero":
+
+            texto =
+                `PREGUNTA: EN FILA #${
+                    a.fila + 1
+                } INGRESAR <b>[NÚMERO DOCUMENTO ${
+                    a.valor
+                }]</b>`;
+
+            break;
+
+
+        case "tipo":
+
+            texto =
+                `Pregunta: EN FILA #${
+                    a.fila + 1
+                } SELECCIONAR <b>[TIPO PRODUCTO ${
+                    a.valor
+                }]</b>`;
+
+            break;
+
+
+        case "fecha":
+
+            texto =
+                `pregunta: EN FILA #${
+                    a.fila + 1
+                } INGRESAR <b>[FECHA COMPRA ${
+                    a.valor
+                }]</b>`;
+
+            break;
+
+
+        case "proveedor":
+
+            texto =
+                `PREGUNTA: EN FILA #${
+                    a.fila + 1
+                } SELECCIONAR <b>[PROVEEDOR ${
+                    a.valor
+                }]</b>`;
+
+            break;
+
+
+        case "recepcionista":
+
+            texto =
+                `Pregunta: EN FILA #${
+                    a.fila + 1
+                } SELECCIONAR <b>[RECEPCIONISTA ${
+                    a.valor
+                }]</b>`;
+
+            break;
+
+
+case "alternativa":
+
+    respuestaAlternativa = null;
+
+    // Colores disponibles
+    let coloresAlternativas = [
+        "#e53935",
+        "#1565c0",
+        "#16833b",
+        "#8e24aa",
+        "#ef6c00",
+        "#00838f"
+    ];
+
+    // Mezclar colores
+    coloresAlternativas.sort(
+        ()=>Math.random()-0.5
+    );
+
+    texto = `
+        <div style="
+            color:yellow;
+            font-size:20px;
+            font-weight:bold;
+            margin-bottom:15px;
+        ">
+            PREGUNTA DE ${a.nombre}
+            <br>
+            ¿CUÁL ES EL DATO DE FILA #${a.fila+1}?
+        </div>
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:10px;
+        ">
+
+
+${a.alternativas.map((opcion,i)=>`
+
+    <button
+        type="button"
+        class="boton-alternativa"
+        onclick="seleccionarAlternativa(this, '${encodeURIComponent(opcion)}')"
+        style="
+            background:${coloresAlternativas[i]};
+            color:white;
+            font-weight:bold;
+            border:3px solid white;
+            border-radius:12px;
+            padding:14px;
+            min-width:130px;
+            font-size:16px;
+            cursor:pointer;
+            pointer-events:auto;
+            position:relative;
+            z-index:10;
+        "
+    >
+        ${a.formato(opcion)}
+    </button>
+
+`).join("")}
+
+
+        </div>
+    `;
+
+    break;
+
+
+    }
+
+
+document.getElementById(
+    "accion"
+).innerHTML = texto;
+
+
+    indice++;
+}
+
+
+function procesarRespuestaAutomatica(){
+
+    if(
+        bloqueado ||
+        bloqueadoTemporal
+    ){
+        return;
+    }
+
+
+    if(indice <= 0){
+        return;
+    }
+
+
+    verificar();
+}
+
+
+function procesarConEnter(event){
+
+    if(event.key === "Enter"){
+
+        event.preventDefault();
+
+        procesarRespuestaAutomatica();
+    }
+}
+
+
+// =====================================
+// SELECCIONAR ALTERNATIVA
+// =====================================
+
+
+
+function seleccionarAlternativa(boton,valor){
+
+    if(bloqueado || bloqueadoTemporal){
+        return;
+    }
+
+    // GUARDAR LA RESPUESTA SELECCIONADA
+    respuestaAlternativa = decodeURIComponent(valor);
+
+    // IDENTIFICAR LOS BOTONES DE ALTERNATIVAS
+    const botones = document.querySelectorAll(
+        "#accion button"
+    );
+
+    // RESTABLECER TODOS LOS BOTONES
+    botones.forEach(b=>{
+
+        b.style.opacity = "0.65";
+        b.style.transform = "scale(1)";
+        b.style.border = "3px solid white";
+
+        // EVITAR UNA SEGUNDA SELECCIÓN
+        b.disabled = true;
+
+    });
+
+    // DESTACAR EL BOTÓN SELECCIONADO
+    boton.style.opacity = "1";
+    boton.style.transform = "scale(1.08)";
+    boton.style.border = "5px solid yellow";
+    boton.style.boxShadow = "0 0 15px yellow";
+
+    // VERIFICAR AUTOMÁTICAMENTE LA RESPUESTA
+    procesarRespuestaAutomatica();
+
+}
+
+function verificar(){
+
+    if(
+        bloqueado ||
+        bloqueadoTemporal
+    ){
+        return;
+    }
+
+
+    let a =
+        acciones[indice - 1];
+
+
+    if(!a){
+        return;
+    }
+
+
+    let valor;
+
+// RESPUESTA DE PREGUNTA DE ALTERNATIVAS
+if(a.tipo === "alternativa"){
+
+    if(respuestaAlternativa === null){
+
+        alert("SELECCIONE UNA ALTERNATIVA");
+        return;
+    }
+
+    valor = respuestaAlternativa;
+
+}else{
+
+    switch(a.tipo){
+
+        case "cantidad":
+
+            valor =
+                document.getElementById(
+                    `cant${a.fila}`
+                ).value;
+
+            break;
+
+
+        case "precio":
+
+            valor =
+                limpiarNumero(
+                    document.getElementById(
+                        `precio${a.fila}`
+                    ).value
+                );
+
+            break;
+
+
+        case "documento":
+
+            valor =
+                document.getElementById(
+                    `doc${a.fila}`
+                ).value;
+
+            break;
+
+
+        case "numero":
+
+            valor =
+                document.getElementById(
+                    `num${a.fila}`
+                ).value;
+
+            break;
+
+
+        case "tipo":
+
+            valor =
+                document.getElementById(
+                    `tipo${a.fila}`
+                ).value;
+
+            break;
+
+
+        case "fecha":
+
+            valor =
+                document.getElementById(
+                    `fecha${a.fila}`
+                ).value;
+
+            break;
+
+
+        case "proveedor":
+
+            valor =
+                document.getElementById(
+                    `proveedor${a.fila}`
+                ).value;
+
+            break;
+
+
+        case "recepcionista":
+
+            valor =
+                document.getElementById(
+                    `recepcionista${a.fila}`
+                ).value;
+
+            break;
+    }
+
+}
+
+    // ==========================================
+    // RESPUESTA CORRECTA
+    // ==========================================
+
+const respuestaCorrecta =
+    a.tipo === "alternativa"
+        ? a.respuesta
+        : a.valor;
+
+if(
+    String(valor) ===
+    String(respuestaCorrecta)
+){
+        correctas++;
+
+
+        document.getElementById(
+            "correctas"
+        ).innerText =
+            correctas;
+
+
+        // Mostrar ✔️ azul
+        mostrarMensajeCorrecto();
+
+
+        // CAMBIO DE COLORES
+        // DESPUÉS DE RESPUESTA CORRECTA
+        cambiarColoresFilas();
+
+
+        siguienteAccion();
+
+
+    }else{
+
+
+        // ======================================
+        // RESPUESTA INCORRECTA
+        // ======================================
+
+        incorrectas++;
+
+
+        document.getElementById(
+            "incorrectas"
+        ).innerText =
+            incorrectas;
+
+
+        // Mostrar ✕ roja
+        mostrarMensajeIncorrecto();
+
+
+        // CAMBIO DE COLORES
+        // DESPUÉS DE RESPUESTA INCORRECTA
+        cambiarColoresFilas();
+
+
+	// NO MOSTRAR LA RESPUESTA CORRECTA
+
+	document.getElementById("accion").innerText = "";
+
+	bloqueadoTemporal = true;
+
+	setTimeout(()=>{
+
+	    bloqueadoTemporal = false;
+
+	    siguienteAccion();
+
+	},500);
+
+    }
+}
+
+
+// =====================================================
+// FUNCIÓN NUEVA / ACTUALIZADA
+// CAMBIA ALEATORIAMENTE LOS COLORES DE LAS 5 FILAS
+// =====================================================
+
+function cambiarColoresFilas(){
+
+    // Los cinco colores disponibles
+    let colores = [
+        0,1,2,3,4
+    ];
+
+
+    // Mezcla Fisher-Yates
+    for(
+        let i = colores.length - 1;
+        i > 0;
+        i--
+    ){
+
+        let j =
+            Math.floor(
+                Math.random() *
+                (i + 1)
+            );
+
+
+        [
+            colores[i],
+            colores[j]
+        ] =
+        [
+            colores[j],
+            colores[i]
+        ];
+    }
+
+
+    // Aplicar un color a cada
+    // una de las 5 filas
+    for(
+        let i = 0;
+        i < 5;
+        i++
+    ){
+
+        const fila =
+            document.querySelector(
+                `#tabla tr:nth-child(${i + 2})`
+            );
+
+
+        if(!fila){
+            continue;
+        }
+
+
+        // Eliminar cualquier color anterior
+        fila.classList.remove(
+            "fila0",
+            "fila1",
+            "fila2",
+            "fila3",
+            "fila4"
+        );
+
+
+        // Aplicar nuevo color
+        fila.classList.add(
+            `fila${colores[i]}`
+        );
+    }
+}
+
+
+function mostrarMensajeZoom(){
+
+    const mensaje =
+        document.getElementById(
+            "mensajeZoom"
+        );
+
+
+    mensaje.style.display =
+        "flex";
+
+
+    const emoji =
+        mensaje.querySelector(
+            "span"
+        );
+
+
+    emoji.style.animation =
+        "none";
+
+
+    void emoji.offsetWidth;
+
+
+    emoji.style.animation =
+        "zoomGiratorio 1s ease-out forwards";
+
+
+    setTimeout(()=>{
+
+        mensaje.style.display =
+            "none";
+
+    },1000);
+}
+
+
+
+
+function iniciarAnimacionBienvenida(){
+
+    const cuadro = document.querySelector(
+        ".cuadro-bienvenida"
+    );
+
+    // Reiniciar la animación
+    cuadro.classList.remove("animar-zoom");
+
+    void cuadro.offsetWidth;
+
+    // Ejecutar zoom con vibración
+    cuadro.classList.add("animar-zoom");
+}
+
+
+// RECUPERAR NOMBRE Y EJECUTAR AL CARGAR
+window.addEventListener("DOMContentLoaded", ()=>{
+
+    // Recuperar nombre guardado
+    const nombreGuardado = localStorage.getItem(
+        "nombreEstudiante"
+    );
+
+    // Mostrarlo en el campo de ingreso
+    if(nombreGuardado){
+
+        document.getElementById(
+            "nombreEstudiante"
+        ).value = nombreGuardado;
+
+    }
+
+    // Ejecutar animación de bienvenida
+    iniciarAnimacionBienvenida();
+
+});
+
+function comenzarDesdeBienvenida(){
+
+    // Ocultar la bienvenida
+    document.getElementById(
+        "modalBienvenida"
+    ).style.display = "none";
+
+    // Mostrar ventana de datos
+    const modal = document.getElementById(
+        "modalDatos"
+    );
+
+    modal.style.display = "flex";
+
+    // Obtener el cuadro de datos
+    const cuadro = modal.querySelector(
+        ".cuadro-datos"
+    );
+
+    // Reiniciar animación
+    cuadro.classList.remove(
+        "animar-giratorio"
+    );
+
+    void cuadro.offsetWidth;
+
+    // Ejecutar zoom giratorio de 1 segundo
+    cuadro.classList.add(
+        "animar-giratorio"
+    );
+}
+
+function aceptarDatos(){
+
+    const campoNombre = document.getElementById(
+        "nombreEstudiante"
+    );
+
+    const nombre = campoNombre.value.trim();
+
+    if(nombre === ""){
+
+        alert(
+            "INGRESE EL NOMBRE DEL ESTUDIANTE"
+        );
+
+        return;
+    }
+
+    // GUARDAR NOMBRE EN EL NAVEGADOR
+    localStorage.setItem(
+        "nombreEstudiante",
+        nombre.toUpperCase()
+    );
+
+    document.getElementById(
+        "modalDatos"
+    ).style.display = "none";
+
+    mostrarMensajeZoom();
+
+    setTimeout(()=>{
+
+        iniciarJuego();
+
+    },1000);
+}
+
+function mostrarMensajeIncorrecto(){
+
+    const mensaje =
+        document.getElementById(
+            "mensajeIncorrecto"
+        );
+
+
+    const x =
+        mensaje.querySelector(
+            "span"
+        );
+
+
+    mensaje.style.display =
+        "flex";
+
+
+    x.style.animation =
+        "none";
+
+
+    void x.offsetWidth;
+
+
+    x.style.animation =
+        "mostrarXIncorrecta 0.4s ease-out forwards";
+
+
+    setTimeout(()=>{
+
+        mensaje.style.display =
+            "none";
+
+    },400);
+}
+
+function mostrarMensajeCorrecto(){
+
+    const mensaje =
+        document.getElementById("mensajeCorrecto");
+
+    // Limpiar las burbujas anteriores
+    mensaje.innerHTML = "";
+
+    // Mostrar el efecto
+    mensaje.style.display = "block";
+
+    // Colores de las burbujas
+    const colores = [
+        "#ff0000",  // Rojo
+        "#0066ff",  // Azul
+        "#00cc44",  // Verde
+        "#ffff00"   // Amarillo
+    ];
+
+    // Cantidad de burbujas
+    const cantidad = 32;
+
+    for(let i = 0; i < cantidad; i++){
+
+        const burbuja =
+            document.createElement("div");
+
+        burbuja.className = "burbuja-explosion";
+
+        // Tamaños grandes y extra grandes
+        const tamano = Math.random() < 0.5
+            ? 65 + Math.random() * 35
+            : 110 + Math.random() * 55;
+
+        burbuja.style.width = tamano + "px";
+        burbuja.style.height = tamano + "px";
+
+        // Distribución radial desde el centro
+        const angulo =
+            (Math.PI * 2 * i) / cantidad;
+
+        const distancia =
+            Math.max(window.innerWidth, window.innerHeight) * 0.75
+            + Math.random() * 100;
+
+        const dx =
+            Math.cos(angulo) * distancia;
+
+        const dy =
+            Math.sin(angulo) * distancia;
+
+        burbuja.style.setProperty(
+            "--dx",
+            dx + "px"
+        );
+
+        burbuja.style.setProperty(
+            "--dy",
+            dy + "px"
+        );
+
+        // Color aleatorio
+        burbuja.style.color =
+            colores[Math.floor(Math.random() * colores.length)];
+
+        // Variación en el tiempo de inicio
+        burbuja.style.animationDelay =
+            (Math.random() * 0.04) + "s";
+
+        mensaje.appendChild(burbuja);
+    }
+
+    // Retirar el efecto después de 0,8 segundos
+    setTimeout(()=>{
+
+        mensaje.style.display = "none";
+        mensaje.innerHTML = "";
+
+    },800);
+}
+
+function resetJuego(){
+
+    clearInterval(intervalo);
+
+
+    correctas = 0;
+    incorrectas = 0;
+    tiempo = 240;
+    indice = 0;
+    acciones = [];
+    bloqueado = false;
+    bloqueadoTemporal = false;
+
+
+    document.getElementById(
+        "correctas"
+    ).innerText =
+        "0";
+
+
+    document.getElementById(
+        "incorrectas"
+    ).innerText =
+        "0";
+
+
+    document.getElementById(
+        "tiempo"
+    ).innerText =
+        "240";
+
+// CONSERVAR EL NOMBRE DEL ESTUDIANTE
+// No borrar el contenido de nombreEstudiante
+
+    // Ocultar nota final
+    document.getElementById(
+        "mensajeNotaFinal"
+    ).style.display =
+        "none";
+
+
+    // Mostrar nuevamente
+    // recuadro de datos
+    document.getElementById(
+        "modalDatos"
+    ).style.display =
+        "flex";
+}
+
+
+crearTabla();
+
+</script>
+
+
+<!-- FOOTER DEL PROFESOR -->
+<footer class="footer-profesor">
+    Material didáctico del profesor JOSÉ VEGA HERRERA <br>
+    incluye imágenes y códigos generados con IA <br>
+    jvhjvh1964@gmail.com | Talca - Chile (2026)
+</footer>
+
+
+</body>
+</html>
+
+
